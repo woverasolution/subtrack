@@ -14,6 +14,7 @@ import {
 import { AddOwnerNotificationForm } from "./owner-notifications-form";
 import { GracePeriodForm } from "./grace-period-form";
 import { TestEmailButton } from "./test-email-button";
+import { TestSmsButton } from "./test-sms-button";
 
 export const metadata = { title: "Settings" };
 
@@ -57,6 +58,21 @@ export default async function SettingsPage() {
         <Card>
           <CardBody className="px-6 py-6">
             <TestEmailButton />
+          </CardBody>
+        </Card>
+      </section>
+
+      <section className="flex flex-col gap-4">
+        <div className="flex flex-col gap-1">
+          <h2 className="font-display text-xl tracking-tight">SMS</h2>
+          <p className="text-sm text-[var(--color-foreground-muted)]">
+            Verify AfroMessage is wired up by sending a test SMS to the first
+            active phone recipient in Owner notifications.
+          </p>
+        </div>
+        <Card>
+          <CardBody className="px-6 py-6">
+            <TestSmsButton />
           </CardBody>
         </Card>
       </section>

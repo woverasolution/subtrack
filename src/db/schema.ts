@@ -180,6 +180,11 @@ export const reminderLogs = pgTable(
     periodEnd: date("period_end", { mode: "string" }).notNull(),
     status: reminderStatusEnum("status").notNull(),
     error: text("error"),
+    providerMessageId: text("provider_message_id"),
+    providerStatus: text("provider_status"),
+    providerStatusCheckedAt: timestamp("provider_status_checked_at", {
+      withTimezone: true,
+    }),
     sentAt: timestamp("sent_at", { withTimezone: true })
       .notNull()
       .defaultNow(),
@@ -191,6 +196,10 @@ export const reminderLogs = pgTable(
       table.kind,
       table.channel,
       table.periodEnd,
+    ),
+    index("reminder_logs_channel_sent_at_idx").on(
+      table.channel,
+      table.sentAt,
     ),
   ],
 );
@@ -296,3 +305,6 @@ export type AppSettings = typeof appSettings.$inferSelect;
 export type BillingCycle = (typeof billingCycleEnum.enumValues)[number];
 export type SubscriptionStatus =
   (typeof subscriptionStatusEnum.enumValues)[number];
+export type ReminderKind = (typeof reminderKindEnum.enumValues)[number];
+export type ReminderChannel = (typeof reminderChannelEnum.enumValues)[number];
+export type ReminderStatus = (typeof reminderStatusEnum.enumValues)[number];

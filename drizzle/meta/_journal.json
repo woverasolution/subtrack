@@ -15,6 +15,20 @@
       "when": 1776436332956,
       "tag": "0001_wandering_dagger",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1776445025735,
+      "tag": "0002_bitter_morg",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1776462251454,
+      "tag": "0003_clients_as_companies",
+      "breakpoints": true
     }
   ]
 }
