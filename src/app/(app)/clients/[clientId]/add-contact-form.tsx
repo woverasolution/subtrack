@@ -4,23 +4,25 @@ import { useState, useTransition } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
-import { Input, Select } from "@/components/ui/input";
+import { Input } from "@/components/ui/input";
 import {
   addContactAction,
   type ContactFormState,
 } from "@/lib/actions/contacts";
 
 type Values = {
-  type: "email" | "phone";
-  value: string;
-  label: string;
+  name: string;
+  role: string;
+  email: string;
+  phone: string;
   isPrimary: boolean;
 };
 
 const emptyValues: Values = {
-  type: "email",
-  value: "",
-  label: "",
+  name: "",
+  role: "",
+  email: "",
+  phone: "",
   isPrimary: false,
 };
 
@@ -41,64 +43,78 @@ export function AddContactForm({ clientId }: { clientId: string }) {
     });
   }
 
+  const onChange =
+    (field: keyof Omit<Values, "isPrimary">) =>
+    (e: React.ChangeEvent<HTMLInputElement>) =>
+      setValues((v) => ({ ...v, [field]: e.target.value }));
+
   return (
-    <form
-      action={onSubmit}
-      className="grid grid-cols-1 gap-3 sm:grid-cols-[130px_1fr_160px_auto]"
-      noValidate
-    >
-      <Field label="Type" htmlFor="type">
-        <Select
-          id="type"
-          name="type"
-          value={values.type}
-          onChange={(e) =>
-            setValues((v) => ({
-              ...v,
-              type: (e.target as HTMLSelectElement).value as "email" | "phone",
-            }))
-          }
-          disabled={pending}
+    <form action={onSubmit} className="flex flex-col gap-4" noValidate>
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <Field
+          label="Name"
+          htmlFor="name"
+          error={state?.fieldErrors?.name}
         >
-          <option value="email">Email</option>
-          <option value="phone">Phone</option>
-        </Select>
-      </Field>
-      <Field
-        label="Value"
-        htmlFor="value"
-        error={state?.fieldErrors?.value}
-      >
-        <Input
-          id="value"
-          name="value"
-          value={values.value}
-          onChange={(e) =>
-            setValues((v) => ({ ...v, value: e.target.value }))
-          }
-          placeholder="name@example.com or +2519…"
-          required
-          disabled={pending}
-        />
-      </Field>
-      <Field
-        label="Label"
-        htmlFor="label"
-        error={state?.fieldErrors?.label}
-      >
-        <Input
-          id="label"
-          name="label"
-          value={values.label}
-          onChange={(e) =>
-            setValues((v) => ({ ...v, label: e.target.value }))
-          }
-          placeholder="Billing, CEO…"
-          disabled={pending}
-        />
-      </Field>
-      <div className="flex items-end gap-2">
-        <label className="flex h-10 items-center gap-1.5 text-xs text-[var(--color-foreground-muted)]">
+          <Input
+            id="name"
+            name="name"
+            value={values.name}
+            onChange={onChange("name")}
+            placeholder="e.g. Selam Tadesse"
+            required
+            disabled={pending}
+          />
+        </Field>
+        <Field
+          label="Role"
+          htmlFor="role"
+          hint="Optional"
+          error={state?.fieldErrors?.role}
+        >
+          <Input
+            id="role"
+            name="role"
+            value={values.role}
+            onChange={onChange("role")}
+            placeholder="Billing, CEO…"
+            disabled={pending}
+          />
+        </Field>
+      </div>
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <Field
+          label="Email"
+          htmlFor="email"
+          error={state?.fieldErrors?.email}
+        >
+          <Input
+            id="email"
+            name="email"
+            type="email"
+            value={values.email}
+            onChange={onChange("email")}
+            placeholder="name@example.com"
+            disabled={pending}
+          />
+        </Field>
+        <Field
+          label="Phone"
+          htmlFor="phone"
+          error={state?.fieldErrors?.phone}
+        >
+          <Input
+            id="phone"
+            name="phone"
+            value={values.phone}
+            onChange={onChange("phone")}
+            placeholder="+2519…"
+            disabled={pending}
+          />
+        </Field>
+      </div>
+      <div className="flex items-center justify-between gap-3">
+        <label className="flex items-center gap-1.5 text-xs text-[var(--color-foreground-muted)]">
           <input
             type="checkbox"
             name="isPrimary"
@@ -109,10 +125,10 @@ export function AddContactForm({ clientId }: { clientId: string }) {
             disabled={pending}
             className="h-3.5 w-3.5 accent-[var(--color-accent)]"
           />
-          Primary
+          Primary contact
         </label>
         <Button type="submit" size="md" disabled={pending}>
-          {pending ? "Adding…" : "Add"}
+          {pending ? "Adding…" : "Add contact"}
         </Button>
       </div>
     </form>

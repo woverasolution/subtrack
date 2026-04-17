@@ -78,7 +78,7 @@ export default async function ClientDetailPage({
     .select()
     .from(clientContacts)
     .where(eq(clientContacts.clientId, clientId))
-    .orderBy(asc(clientContacts.type), asc(clientContacts.createdAt));
+    .orderBy(desc(clientContacts.isPrimary), asc(clientContacts.createdAt));
 
   const paymentRows = subscriptionRow
     ? await db
@@ -89,9 +89,6 @@ export default async function ClientDetailPage({
         .limit(10)
     : [];
 
-  const emails = contacts.filter((c) => c.type === "email");
-  const phones = contacts.filter((c) => c.type === "phone");
-
   return (
     <div className="flex flex-col gap-10">
       <PageHeader
@@ -100,7 +97,6 @@ export default async function ClientDetailPage({
           { label: client.name },
         ]}
         title={client.name}
-        description={client.companyName ?? undefined}
         action={
           <>
             <LinkButton
@@ -148,8 +144,9 @@ export default async function ClientDetailPage({
         <div className="flex flex-col gap-1">
           <h2 className="font-display text-xl tracking-tight">Contacts</h2>
           <p className="text-sm text-[var(--color-foreground-muted)]">
-            Add every address and number SubTrack should reach. Mark one email
-            and one phone as primary — reminders always go to every contact.
+            The people at {client.name} SubTrack should reach for this
+            subscription. Reminders go to every active contact — email and SMS
+            both, if set.
           </p>
         </div>
 
@@ -159,20 +156,7 @@ export default async function ClientDetailPage({
           </CardBody>
         </Card>
 
-        <div className="grid gap-4 sm:grid-cols-2">
-          <ContactList
-            clientId={clientId}
-            title="Emails"
-            items={emails}
-            emptyLabel="No email contacts yet."
-          />
-          <ContactList
-            clientId={clientId}
-            title="Phones"
-            items={phones}
-            emptyLabel="No phone contacts yet."
-          />
-        </div>
+        <ContactList clientId={clientId} items={contacts} />
       </section>
     </div>
   );
@@ -405,48 +389,57 @@ function PaymentsSection({
 
 function ContactList({
   clientId,
-  title,
   items,
-  emptyLabel,
 }: {
   clientId: string;
-  title: string;
   items: Array<{
     id: string;
-    value: string;
-    label: string | null;
+    name: string;
+    role: string | null;
+    email: string | null;
+    phone: string | null;
     isPrimary: boolean;
   }>;
-  emptyLabel: string;
 }) {
+  if (items.length === 0) {
+    return (
+      <Card>
+        <CardBody className="px-6 py-8 text-center">
+          <p className="text-sm text-[var(--color-foreground-subtle)]">
+            No contacts yet.
+          </p>
+        </CardBody>
+      </Card>
+    );
+  }
+
   return (
     <Card>
-      <CardHeader title={title} />
-      <CardBody className="flex flex-col gap-2 px-4 py-4">
-        {items.length === 0 ? (
-          <p className="px-2 py-2 text-sm text-[var(--color-foreground-subtle)]">
-            {emptyLabel}
-          </p>
-        ) : (
-          items.map((contact) => (
-            <div
+      <CardBody className="p-0">
+        <ul className="divide-y divide-[var(--color-border)]">
+          {items.map((contact) => (
+            <li
               key={contact.id}
-              className="flex items-center justify-between gap-3 rounded-[var(--radius-md)] px-3 py-2 transition-colors hover:bg-[var(--color-surface-muted)]"
+              className="flex items-center justify-between gap-3 px-6 py-4"
             >
-              <div className="flex min-w-0 flex-col gap-0.5">
+              <div className="flex min-w-0 flex-col gap-1">
                 <div className="flex items-center gap-2">
                   <span className="truncate text-sm font-medium text-[var(--color-foreground)]">
-                    {contact.value}
+                    {contact.name}
                   </span>
+                  {contact.role ? (
+                    <span className="text-xs text-[var(--color-foreground-subtle)]">
+                      {contact.role}
+                    </span>
+                  ) : null}
                   {contact.isPrimary ? (
                     <Badge tone="accent">Primary</Badge>
                   ) : null}
                 </div>
-                {contact.label ? (
-                  <span className="text-xs text-[var(--color-foreground-subtle)]">
-                    {contact.label}
-                  </span>
-                ) : null}
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-[var(--color-foreground-muted)]">
+                  {contact.email ? <span>{contact.email}</span> : null}
+                  {contact.phone ? <span>{contact.phone}</span> : null}
+                </div>
               </div>
               <div className="flex items-center gap-1">
                 {!contact.isPrimary ? (
@@ -473,9 +466,9 @@ function ContactList({
                   </button>
                 </form>
               </div>
-            </div>
-          ))
-        )}
+            </li>
+          ))}
+        </ul>
       </CardBody>
     </Card>
   );

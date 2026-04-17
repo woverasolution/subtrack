@@ -1,9 +1,15 @@
 "use server";
 
-import { desc, eq } from "drizzle-orm";
+import { and, desc, eq, isNotNull } from "drizzle-orm";
 
 import { db } from "@/db";
-import { clients, products, subscriptions, tiers } from "@/db/schema";
+import {
+  clientContacts,
+  clients,
+  products,
+  subscriptions,
+  tiers,
+} from "@/db/schema";
 import { priceForCycle } from "@/lib/billing";
 import { getAdmin } from "@/lib/dal";
 import { sendEmail } from "@/lib/email";
@@ -36,10 +42,22 @@ async function buildSampleContext(): Promise<ClientReminderContext> {
   const graceDays = await getGracePeriodDays();
 
   if (row) {
+    const [contact] = await db
+      .select({ name: clientContacts.name })
+      .from(clientContacts)
+      .where(
+        and(
+          eq(clientContacts.clientId, row.client.id),
+          isNotNull(clientContacts.email),
+        ),
+      )
+      .orderBy(desc(clientContacts.isPrimary), clientContacts.createdAt)
+      .limit(1);
+
     return {
       subscriptionId: row.subscription.id,
-      clientName: row.client.name,
-      companyName: row.client.companyName,
+      companyName: row.client.name,
+      contactName: contact?.name ?? "there",
       productName: row.product.name,
       tierName: row.tier.name,
       billingCycle: row.subscription.billingCycle,
@@ -51,8 +69,8 @@ async function buildSampleContext(): Promise<ClientReminderContext> {
 
   return {
     subscriptionId: "00000000-0000-0000-0000-000000000000",
-    clientName: "Sample Client",
     companyName: "Sample Company PLC",
+    contactName: "Sample Client",
     productName: "SubTrack",
     tierName: "Pro",
     billingCycle: "monthly",

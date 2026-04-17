@@ -12,12 +12,11 @@ import { clientSchema } from "@/lib/validation";
 import { flattenIssues, formValue } from "./helpers";
 import type { FormState } from "./types";
 
-export type ClientFormState = FormState<"name" | "companyName" | "notes">;
+export type ClientFormState = FormState<"name" | "notes">;
 
 function readClientForm(fd: FormData) {
   return {
     name: formValue(fd, "name"),
-    companyName: formValue(fd, "companyName"),
     notes: formValue(fd, "notes"),
   };
 }
@@ -37,7 +36,6 @@ export async function createClientAction(
     .insert(clients)
     .values({
       name: parsed.data.name,
-      companyName: parsed.data.companyName || null,
       notes: parsed.data.notes || null,
     })
     .returning({ id: clients.id });
@@ -62,7 +60,6 @@ export async function updateClientAction(
     .update(clients)
     .set({
       name: parsed.data.name,
-      companyName: parsed.data.companyName || null,
       notes: parsed.data.notes || null,
       updatedAt: new Date(),
     })

@@ -91,7 +91,6 @@ export const tiers = pgTable(
 export const clients = pgTable("clients", {
   id: uuid("id").primaryKey().defaultRandom(),
   name: text("name").notNull(),
-  companyName: text("company_name"),
   notes: text("notes"),
   ...timestamps,
 });
@@ -103,9 +102,10 @@ export const clientContacts = pgTable(
     clientId: uuid("client_id")
       .notNull()
       .references(() => clients.id, { onDelete: "cascade" }),
-    type: contactTypeEnum("type").notNull(),
-    value: text("value").notNull(),
-    label: text("label"),
+    name: text("name").notNull(),
+    role: text("role"),
+    email: text("email"),
+    phone: text("phone"),
     isPrimary: boolean("is_primary").notNull().default(false),
     createdAt: timestamp("created_at", { withTimezone: true })
       .notNull()

@@ -13,7 +13,6 @@ import {
 
 type Defaults = {
   name: string;
-  companyName: string | null;
   notes: string | null;
 };
 
@@ -21,7 +20,7 @@ type Mode =
   | { mode: "create" }
   | { mode: "edit"; clientId: string; defaults: Defaults };
 
-type Values = { name: string; companyName: string; notes: string };
+type Values = { name: string; notes: string };
 
 export function ClientForm(props: Mode) {
   const action =
@@ -38,10 +37,9 @@ export function ClientForm(props: Mode) {
     props.mode === "edit"
       ? {
           name: props.defaults.name,
-          companyName: props.defaults.companyName ?? "",
           notes: props.defaults.notes ?? "",
         }
-      : { name: "", companyName: "", notes: "" };
+      : { name: "", notes: "" };
 
   const [values, setValues] = useState<Values>(initial);
   const onChange =
@@ -54,39 +52,21 @@ export function ClientForm(props: Mode) {
 
   return (
     <form action={formAction} className="flex flex-col gap-5" noValidate>
-      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-        <Field
-          label="Contact name"
-          htmlFor="name"
-          error={state?.fieldErrors?.name}
-        >
-          <Input
-            id="name"
-            name="name"
-            value={values.name}
-            onChange={onChange("name")}
-            placeholder="e.g. Selam Tadesse"
-            required
-            disabled={pending}
-          />
-        </Field>
-
-        <Field
-          label="Company"
-          htmlFor="companyName"
-          hint="Optional"
-          error={state?.fieldErrors?.companyName}
-        >
-          <Input
-            id="companyName"
-            name="companyName"
-            value={values.companyName}
-            onChange={onChange("companyName")}
-            placeholder="e.g. Awash Bank"
-            disabled={pending}
-          />
-        </Field>
-      </div>
+      <Field
+        label="Company name"
+        htmlFor="name"
+        error={state?.fieldErrors?.name}
+      >
+        <Input
+          id="name"
+          name="name"
+          value={values.name}
+          onChange={onChange("name")}
+          placeholder="e.g. Awash Bank"
+          required
+          disabled={pending}
+        />
+      </Field>
 
       <Field
         label="Internal notes"

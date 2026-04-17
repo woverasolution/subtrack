@@ -23,8 +23,7 @@ export default async function DashboardPage() {
     .select({
       id: subscriptions.id,
       clientId: subscriptions.clientId,
-      clientName: clients.name,
-      companyName: clients.companyName,
+      companyName: clients.name,
       tierName: tiers.name,
       productName: products.name,
       billingCycle: subscriptions.billingCycle,
@@ -119,13 +118,7 @@ export default async function DashboardPage() {
                     >
                       <div className="flex min-w-0 flex-col gap-0.5">
                         <span className="truncate font-medium text-[var(--color-foreground)]">
-                          {row.clientName}
-                          {row.companyName ? (
-                            <span className="text-[var(--color-foreground-subtle)]">
-                              {" "}
-                              · {row.companyName}
-                            </span>
-                          ) : null}
+                          {row.companyName}
                         </span>
                         <span className="text-xs text-[var(--color-foreground-muted)]">
                           {row.productName} · {row.tierName} ·{" "}

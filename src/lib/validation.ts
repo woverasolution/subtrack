@@ -40,34 +40,46 @@ export const tierSchema = z.object({
 export type TierInput = z.infer<typeof tierSchema>;
 
 export const clientSchema = z.object({
-  name: z.string().trim().min(2, "Name is required.").max(120),
-  companyName: z.string().trim().max(160).optional().or(z.literal("")),
+  name: z.string().trim().min(2, "Company name is required.").max(160),
   notes: z.string().trim().max(1000).optional().or(z.literal("")),
 });
 
-const contactRowSchema = z.object({
-  type: z.enum(["email", "phone"]),
-  value: z.string().trim().min(1),
-  label: z.string().trim().max(60).optional().or(z.literal("")),
+const phoneRegex = /^\+?\d{9,15}$/;
+
+const contactBaseSchema = z.object({
+  name: z.string().trim().min(1, "Name is required.").max(120),
+  role: z.string().trim().max(60).optional().or(z.literal("")),
+  email: z.string().trim().max(160).optional().or(z.literal("")),
+  phone: z.string().trim().max(40).optional().or(z.literal("")),
   isPrimary: z.boolean().optional().default(false),
 });
 
-export const contactSchema = contactRowSchema.superRefine((data, ctx) => {
-  if (data.type === "email") {
-    const parsed = z.string().email().safeParse(data.value);
-    if (!parsed.success) {
+export const contactSchema = contactBaseSchema.superRefine((data, ctx) => {
+  const hasEmail = data.email && data.email.length > 0;
+  const hasPhone = data.phone && data.phone.length > 0;
+
+  if (!hasEmail && !hasPhone) {
+    ctx.addIssue({
+      code: "custom",
+      path: ["email"],
+      message: "Provide an email or a phone number.",
+    });
+  }
+
+  if (hasEmail && !z.string().email().safeParse(data.email).success) {
+    ctx.addIssue({
+      code: "custom",
+      path: ["email"],
+      message: "Enter a valid email.",
+    });
+  }
+
+  if (hasPhone) {
+    const normalized = data.phone!.replace(/[\s-]/g, "");
+    if (!phoneRegex.test(normalized)) {
       ctx.addIssue({
         code: "custom",
-        path: ["value"],
-        message: "Enter a valid email.",
-      });
-    }
-  } else {
-    const normalized = data.value.replace(/[\s-]/g, "");
-    if (!/^\+?\d{9,15}$/.test(normalized)) {
-      ctx.addIssue({
-        code: "custom",
-        path: ["value"],
+        path: ["phone"],
         message: "Enter a valid phone number (digits, optional +).",
       });
     }

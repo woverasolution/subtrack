@@ -12,8 +12,8 @@ export type ReminderKind =
 
 export type ClientReminderContext = {
   subscriptionId: string;
-  clientName: string;
-  companyName: string | null;
+  companyName: string;
+  contactName: string;
   productName: string;
   tierName: string;
   billingCycle: BillingCycle;
@@ -24,8 +24,7 @@ export type ClientReminderContext = {
 
 export type OwnerAlertContext = {
   subscriptionId: string;
-  clientName: string;
-  companyName: string | null;
+  companyName: string;
   productName: string;
   tierName: string;
   billingCycle: BillingCycle;
@@ -127,9 +126,11 @@ function metaBlock(
   const ref = refNumber(ctx.subscriptionId);
   const today = formatDate(todayIso());
   const due = formatDate(ctx.currentPeriodEnd);
-  const billedTo = ctx.companyName
-    ? `${ctx.clientName}<br><span style="color:${palette.muted};">${ctx.companyName}</span>`
-    : ctx.clientName;
+  const contactLine =
+    "contactName" in ctx && ctx.contactName
+      ? `<br><span style="color:${palette.muted};">Attn: ${ctx.contactName}</span>`
+      : "";
+  const billedTo = `${ctx.companyName}${contactLine}`;
 
   return `
     <tr>
@@ -283,7 +284,7 @@ export function renderClientReminder(
   ctx: ClientReminderContext,
 ): RenderedEmail {
   const stage = stages[kind];
-  const greeting = `Hi ${ctx.clientName},`;
+  const greeting = `Hi ${ctx.contactName},`;
   const body = stage.body(ctx);
 
   const inner =
@@ -302,9 +303,7 @@ export function renderClientReminder(
 }
 
 export function renderOwnerAlert(ctx: OwnerAlertContext): RenderedEmail {
-  const who = ctx.companyName
-    ? `${ctx.clientName} (${ctx.companyName})`
-    : ctx.clientName;
+  const who = ctx.companyName;
 
   const inner =
     headerBlock("danger", `Owner alert · ${ctx.daysOverdue}d overdue`) +

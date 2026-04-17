@@ -41,7 +41,6 @@ export default async function EditClientPage({
             clientId={clientId}
             defaults={{
               name: client.name,
-              companyName: client.companyName,
               notes: client.notes,
             }}
           />

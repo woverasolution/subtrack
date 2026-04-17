@@ -15,7 +15,6 @@ export default async function ClientsPage() {
     .select({
       id: clients.id,
       name: clients.name,
-      companyName: clients.companyName,
       contactCount: sql<number>`cast(count(${clientContacts.id}) as int)`.as(
         "contact_count",
       ),
@@ -57,11 +56,6 @@ export default async function ClientsPage() {
                     <h3 className="font-display text-lg tracking-tight">
                       {client.name}
                     </h3>
-                    {client.companyName ? (
-                      <p className="text-sm text-[var(--color-foreground-muted)]">
-                        {client.companyName}
-                      </p>
-                    ) : null}
                   </div>
                   <Badge tone="neutral">
                     {client.contactCount}{" "}
